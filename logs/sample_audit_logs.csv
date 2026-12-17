@@ -1,0 +1,35 @@
+ID,Timestamp,Event Type,Username,IP Address,Status,Details
+34,2025-12-16 18:45:33,RATE_LIMITED,probe_16,10.0.0.99,BLOCKED,Excessive login requests detected (16 requests in 60s; limit=15).
+33,2025-12-16 18:45:32,FAILED_LOGIN,probe_15,10.0.0.99,WARNING,Unknown username. Attempt 1/5 (IP failures=1). Progressive delay=0.00s.
+32,2025-12-16 18:45:32,FAILED_LOGIN,probe_14,10.0.0.99,WARNING,Unknown username. Attempt 1/5 (IP failures=1). Progressive delay=0.00s.
+31,2025-12-16 18:45:31,FAILED_LOGIN,probe_13,10.0.0.99,WARNING,Unknown username. Attempt 1/5 (IP failures=1). Progressive delay=0.00s.
+30,2025-12-16 18:45:31,LOGIN_BLOCKED_LOCKED,charlie,10.0.0.99,LOCKED,Login rejected because account is locked. Remaining lockout time: 14m 56s.
+29,2025-12-16 18:45:30,LOGIN_BLOCKED_LOCKED,charlie,10.0.0.99,LOCKED,Login rejected because account is locked. Remaining lockout time: 14m 57s.
+28,2025-12-16 18:45:30,SUSPICIOUS_ACTIVITY,charlie,10.0.0.99,BLOCKED,"Suspicious IP flagged (CRITICAL, risk=80/100): 10 failed login attempts; Triggered 1 account lockout(s)."
+27,2025-12-16 18:45:30,LOGIN_BLOCKED_LOCKED,charlie,10.0.0.99,LOCKED,Login rejected because account is locked. Remaining lockout time: 14m 58s.
+26,2025-12-16 18:45:29,LOGIN_BLOCKED_LOCKED,charlie,10.0.0.99,LOCKED,Login rejected because account is locked. Remaining lockout time: 14m 58s.
+25,2025-12-16 18:45:29,LOGIN_BLOCKED_LOCKED,charlie,10.0.0.99,LOCKED,Login rejected because account is locked. Remaining lockout time: 14m 58s.
+24,2025-12-16 18:45:28,LOGIN_BLOCKED_LOCKED,charlie,10.0.0.99,LOCKED,Login rejected because account is locked. Remaining lockout time: 14m 59s.
+23,2025-12-16 18:45:28,LOGIN_BLOCKED_LOCKED,charlie,10.0.0.99,LOCKED,Login rejected because account is locked. Remaining lockout time: 15m 00s.
+22,2025-12-16 18:45:27,SUSPICIOUS_ACTIVITY,charlie,10.0.0.99,BLOCKED,"Suspicious IP flagged (HIGH, risk=65/100): 5 failed login attempts; Triggered 1 account lockout(s)."
+21,2025-12-16 18:45:27,ACCOUNT_LOCKED,charlie,10.0.0.99,LOCKED,Account automatically locked for 15 minutes until 2025-12-16 19:00:27 after 5 consecutive failed attempts.
+20,2025-12-16 18:45:27,FAILED_LOGIN,charlie,10.0.0.99,WARNING,Invalid password. Attempt 5/5 (IP failures=5). Progressive delay=8.00s.
+19,2025-12-16 18:45:27,FAILED_LOGIN,charlie,10.0.0.99,WARNING,Invalid password. Attempt 4/5 (IP failures=4). Progressive delay=4.00s.
+18,2025-12-16 18:45:26,SUSPICIOUS_ACTIVITY,charlie,10.0.0.99,WARNING,"Suspicious IP flagged (MEDIUM, risk=25/100): 3 repeated login failures."
+17,2025-12-16 18:45:26,FAILED_LOGIN,charlie,10.0.0.99,WARNING,Invalid password. Attempt 3/5 (IP failures=3). Progressive delay=2.00s.
+16,2025-12-16 18:45:26,FAILED_LOGIN,charlie,10.0.0.99,WARNING,Invalid password. Attempt 2/5 (IP failures=2). Progressive delay=1.00s.
+15,2025-12-16 18:45:25,FAILED_LOGIN,charlie,10.0.0.99,WARNING,Invalid password. Attempt 1/5 (IP failures=1). Progressive delay=0.00s.
+14,2025-12-16 18:45:25,LOGIN_SUCCESS,bob,192.168.1.50,SUCCESS,User authenticated successfully. Failed login counter reset to 0.
+13,2025-12-16 18:45:25,ACCOUNT_UNLOCKED,bob,192.168.1.50,INFO,Account automatically unlocked after 15-minute lockout period expired.
+12,2025-12-16 18:31:20,LOGIN_BLOCKED_LOCKED,bob,192.168.1.50,LOCKED,Login rejected because account is locked. Remaining lockout time: 14m 00s.
+11,2025-12-16 18:30:20,SUSPICIOUS_ACTIVITY,bob,192.168.1.50,BLOCKED,"Suspicious IP flagged (HIGH, risk=65/100): 5 failed login attempts; Triggered 1 account lockout(s)."
+10,2025-12-16 18:30:20,ACCOUNT_LOCKED,bob,192.168.1.50,LOCKED,Account automatically locked for 15 minutes until 2025-12-16 18:45:20 after 5 consecutive failed attempts.
+9,2025-12-16 18:30:20,FAILED_LOGIN,bob,192.168.1.50,WARNING,Invalid password. Attempt 5/5 (IP failures=5). Progressive delay=8.00s.
+8,2025-12-16 18:30:18,FAILED_LOGIN,bob,192.168.1.50,WARNING,Invalid password. Attempt 4/5 (IP failures=4). Progressive delay=4.00s.
+7,2025-12-16 18:30:16,SUSPICIOUS_ACTIVITY,bob,192.168.1.50,WARNING,"Suspicious IP flagged (MEDIUM, risk=25/100): 3 repeated login failures."
+6,2025-12-16 18:30:16,FAILED_LOGIN,bob,192.168.1.50,WARNING,Invalid password. Attempt 3/5 (IP failures=3). Progressive delay=2.00s.
+5,2025-12-16 18:30:14,FAILED_LOGIN,bob,192.168.1.50,WARNING,Invalid password. Attempt 2/5 (IP failures=2). Progressive delay=1.00s.
+4,2025-12-16 18:30:12,FAILED_LOGIN,bob,192.168.1.50,WARNING,Invalid password. Attempt 1/5 (IP failures=1). Progressive delay=0.00s.
+3,2025-12-16 18:30:10,LOGIN_SUCCESS,alice,192.168.1.25,SUCCESS,User authenticated successfully. Failed login counter reset to 0.
+2,2025-12-16 18:30:06,FAILED_LOGIN,alice,192.168.1.25,WARNING,Invalid password. Attempt 2/5 (IP failures=2). Progressive delay=1.00s.
+1,2025-12-16 18:30:03,FAILED_LOGIN,alice,192.168.1.25,WARNING,Invalid password. Attempt 1/5 (IP failures=1). Progressive delay=0.00s.

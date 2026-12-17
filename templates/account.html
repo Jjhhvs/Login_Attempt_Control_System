@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}My Session — Login Attempt Control System{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <div>
+        <h1>Authenticated User Session</h1>
+        <p class="muted">Active session details and recent authentication history for <strong>{{ user_record.username }}</strong>.</p>
+    </div>
+    <div class="dashboard-actions">
+        {% if user_record.role == 'admin' %}
+        <a href="{{ url_for('dashboard_page') }}" class="btn btn-primary">Open Admin Dashboard</a>
+        {% endif %}
+        <a href="{{ url_for('logout_page') }}" class="btn btn-outline-danger">Sign Out</a>
+    </div>
+</div>
+
+<section class="kpi-grid">
+    <article class="kpi-card kpi-success">
+        <div class="kpi-label">Signed-In User</div>
+        <div class="kpi-value">{{ user_record.username }}</div>
+        <div class="kpi-sub">Role: <strong>{{ user_record.role }}</strong></div>
+    </article>
+    <article class="kpi-card">
+        <div class="kpi-label">Account Status</div>
+        <div class="kpi-value">ACTIVE</div>
+        <div class="kpi-sub">Failed attempts counter reset to 0</div>
+    </article>
+    <article class="kpi-card">
+        <div class="kpi-label">Session IP Address</div>
+        <div class="kpi-value" style="font-size: 1.45rem;"><code>{{ current_user.login_ip }}</code></div>
+        <div class="kpi-sub">Started at {{ current_user.logged_in_at }}</div>
+    </article>
+    <article class="kpi-card">
+        <div class="kpi-label">Last Login Timestamp</div>
+        <div class="kpi-value" style="font-size: 1.15rem;">{{ last_login_formatted }}</div>
+        <div class="kpi-sub">Protected by 30-min HttpOnly session</div>
+    </article>
+</section>
+
+<section class="card section-gap">
+    <div class="section-title-row">
+        <div>
+            <h2>Recent Login Attempts for {{ user_record.username }}</h2>
+            <p class="muted">Latest authentication activity recorded in SQLite.</p>
+        </div>
+    </div>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Timestamp</th>
+                    <th>IP Address</th>
+                    <th>Outcome</th>
+                    <th>Attempt #</th>
+                    <th>Delay Applied</th>
+                    <th>Details</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if recent_attempts %}
+                    {% for att in recent_attempts %}
+                    <tr>
+                        <td class="nowrap">{{ att.timestamp }}</td>
+                        <td><code>{{ att.ip_address }}</code></td>
+                        <td>
+                            <span class="badge {% if att.success %}badge-success{% elif att.outcome_code == 'ACCOUNT_LOCKED' %}badge-locked{% else %}badge-warning{% endif %}">
+                                {{ att.outcome_code }}
+                            </span>
+                        </td>
+                        <td>{{ att.attempt_number }}</td>
+                        <td>{{ "%.1f"|format(att.delay_applied) }}s</td>
+                        <td>{{ att.failure_reason or "Authenticated successfully" }}</td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="6" class="empty-cell">No login attempts recorded yet.</td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

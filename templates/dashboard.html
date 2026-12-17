@@ -1,0 +1,329 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Security Dashboard — Login Attempt Control System{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <div>
+        <h1>Admin Security Operations Dashboard</h1>
+        <p class="muted">
+            Real-time monitoring of authentication activity, suspicious IP detections, locked accounts, statistics, and audit logs.
+        </p>
+    </div>
+    <div class="dashboard-actions">
+        <label class="toggle-label">
+            <input type="checkbox" id="auto-refresh-toggle" checked>
+            <span>Auto-refresh (5s)</span>
+        </label>
+        <button type="button" id="refresh-dashboard-btn" class="btn btn-secondary">Refresh Now</button>
+        <a href="{{ url_for('api_export_logs', event_type=selected_event, search=search_query) }}"
+           id="export-csv-btn"
+           class="btn btn-outline">
+            Export CSV
+        </a>
+        <button type="button" id="reset-demo-btn" class="btn btn-outline-danger">Reset Demo Data</button>
+    </div>
+</div>
+
+<!-- KPI Summary Cards -->
+<section class="kpi-grid" aria-label="Authentication Summary Metrics">
+    <article class="kpi-card">
+        <div class="kpi-label">Total Login Attempts</div>
+        <div class="kpi-value" id="metric-total-attempts">{{ data.metrics.total_attempts }}</div>
+        <div class="kpi-sub">All recorded authentication requests</div>
+    </article>
+    <article class="kpi-card kpi-success">
+        <div class="kpi-label">Successful Logins</div>
+        <div class="kpi-value" id="metric-successful-logins">{{ data.metrics.successful_logins }}</div>
+        <div class="kpi-sub">Success rate: <strong id="stat-success-rate">{{ data.activity_stats.success_rate }}%</strong></div>
+    </article>
+    <article class="kpi-card kpi-warning">
+        <div class="kpi-label">Failed Login Attempts</div>
+        <div class="kpi-value" id="metric-failed-attempts">{{ data.metrics.failed_attempts }}</div>
+        <div class="kpi-sub">Failure/block rate: <strong id="stat-failure-rate">{{ data.activity_stats.failure_rate }}%</strong></div>
+    </article>
+    <article class="kpi-card kpi-danger">
+        <div class="kpi-label">Currently Locked Accounts</div>
+        <div class="kpi-value" id="metric-locked-accounts">{{ data.metrics.locked_accounts }}</div>
+        <div class="kpi-sub">
+            Out of <span id="metric-total-accounts">{{ data.metrics.total_accounts }}</span> monitored accounts
+        </div>
+    </article>
+</section>
+
+<section class="sub-metrics">
+    <span>Blocked While Locked / Rate-Limited: <strong id="metric-blocked-attempts">{{ data.metrics.blocked_attempts }}</strong></span>
+    <span>Total Lockout Events: <strong id="metric-lockout-events">{{ data.metrics.lockout_events }}</strong></span>
+    <span>Suspicious IPs Flagged: <strong id="metric-suspicious-ips">{{ data.metrics.suspicious_ips }}</strong></span>
+    <span>Avg Progressive Delay: <strong id="stat-avg-delay">{{ data.activity_stats.avg_delay_seconds }}s</strong></span>
+    <span>Last Updated: <strong id="dashboard-updated-at">{{ data.server_time }}</strong></span>
+</section>
+
+<!-- Interactive Login Activity Statistics & Charts -->
+<section class="charts-grid section-gap" aria-label="Login Activity Statistics">
+    <article class="card chart-card">
+        <div class="section-title-row">
+            <div>
+                <h2>Login Activity Statistics</h2>
+                <p class="muted">Interactive timeline of successful, failed, and blocked authentication attempts.</p>
+            </div>
+            <div class="chart-legend">
+                <span class="legend-item"><span class="dot dot-success"></span>Success</span>
+                <span class="legend-item"><span class="dot dot-warning"></span>Failed</span>
+                <span class="legend-item"><span class="dot dot-danger"></span>Blocked</span>
+            </div>
+        </div>
+        <div class="chart-stage">
+            <canvas id="activity-timeline-chart" height="240" aria-label="Login Activity Timeline Chart"></canvas>
+            <div id="timeline-tooltip" class="chart-tooltip hidden"></div>
+        </div>
+    </article>
+
+    <article class="card chart-card">
+        <div class="section-title-row">
+            <div>
+                <h2>Security Event Breakdown</h2>
+                <p class="muted">Distribution of recorded audit events (hover segments for counts; click to filter logs).</p>
+            </div>
+        </div>
+        <div class="donut-layout">
+            <div class="chart-stage donut-stage">
+                <canvas id="event-breakdown-chart" width="220" height="220" aria-label="Security Event Breakdown Chart"></canvas>
+                <div id="donut-tooltip" class="chart-tooltip hidden"></div>
+            </div>
+            <div id="event-breakdown-legend" class="breakdown-list"></div>
+        </div>
+    </article>
+</section>
+
+<!-- Suspicious IP Addresses -->
+<section class="card section-gap">
+    <div class="section-title-row">
+        <div>
+            <h2>Suspicious IP Addresses</h2>
+            <p class="muted">Automatically flagged IPs exhibiting brute-force patterns, multi-account probing, lockouts, or rate-limit abuse.</p>
+        </div>
+    </div>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>IP Address</th>
+                    <th>Severity</th>
+                    <th>Risk Score</th>
+                    <th>Failed / Total</th>
+                    <th>Accounts Targeted</th>
+                    <th>Detection Reasons</th>
+                    <th>Last Seen</th>
+                </tr>
+            </thead>
+            <tbody id="suspicious-ips-tbody">
+                {% if data.suspicious_ips %}
+                    {% for item in data.suspicious_ips %}
+                    <tr>
+                        <td><code>{{ item.ip_address }}</code></td>
+                        <td>
+                            <span class="badge badge-sev-{{ item.severity | lower }}">{{ item.severity }}</span>
+                        </td>
+                        <td>
+                            <div class="inline-progress">
+                                <span>{{ item.risk_score }}/100</span>
+                                <div class="mini-track">
+                                    <div class="mini-fill {% if item.risk_score >= 75 %}fill-danger{% elif item.risk_score >= 50 %}fill-warning{% endif %}"
+                                         style="width: {{ item.risk_score }}%"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>{{ item.failed_attempts }} / {{ item.total_attempts }}</td>
+                        <td>{{ item.distinct_usernames }}</td>
+                        <td>{{ item.reasons }}</td>
+                        <td class="nowrap">{{ item.last_seen_at }}</td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="7" class="empty-cell">No suspicious IP addresses detected yet.</td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- Current Account Status -->
+<section class="card section-gap">
+    <div class="section-title-row">
+        <div>
+            <h2>Current Account Status</h2>
+            <p class="muted">Accounts automatically unlock once their 15-minute lockout expires, or an admin can unlock manually.</p>
+        </div>
+    </div>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Failed Counter</th>
+                    <th>Lockout Remaining</th>
+                    <th>Last Failed IP</th>
+                    <th>Last Successful Login</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="accounts-tbody">
+                {% for acc in data.accounts %}
+                <tr>
+                    <td><strong>{{ acc.username }}</strong></td>
+                    <td><span class="badge badge-info">{{ acc.role }}</span></td>
+                    <td>
+                        {% if acc.is_locked %}
+                        <span class="badge badge-locked">LOCKED</span>
+                        {% else %}
+                        <span class="badge badge-active">ACTIVE</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="inline-progress">
+                            <span>{{ acc.failed_attempts }} / {{ acc.max_attempts }}</span>
+                            <div class="mini-track">
+                                <div class="mini-fill {% if acc.is_locked %}fill-danger{% elif acc.failed_attempts >= 3 %}fill-warning{% endif %}"
+                                     style="width: {{ (acc.failed_attempts / acc.max_attempts * 100) | round | int }}%"></div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="countdown-cell"
+                        data-locked="{{ '1' if acc.is_locked else '0' }}"
+                        data-remaining="{{ acc.remaining_seconds }}">
+                        {{ acc.remaining_formatted }}
+                    </td>
+                    <td><code>{{ acc.last_failed_ip }}</code></td>
+                    <td>{{ acc.last_login_at }}{% if acc.last_login_ip != '—' %} (<code>{{ acc.last_login_ip }}</code>){% endif %}</td>
+                    <td>
+                        {% if acc.is_locked %}
+                        <button type="button"
+                                class="btn btn-xs btn-outline unlock-account-btn"
+                                data-username="{{ acc.username }}">
+                            Unlock
+                        </button>
+                        {% else %}
+                        <span class="muted">—</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- IP & Username Attempt Tracking -->
+<section class="card section-gap">
+    <div class="section-title-row">
+        <div>
+            <h2>Failed Login Tracking by IP &amp; Username</h2>
+            <p class="muted">Tracks repeated login failures per source IP address and targeted username.</p>
+        </div>
+    </div>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>IP Address</th>
+                    <th>Target Username</th>
+                    <th>Consecutive Failures</th>
+                    <th>Total Attempts</th>
+                    <th>Last Attempt Timestamp</th>
+                </tr>
+            </thead>
+            <tbody id="ip-tracking-tbody">
+                {% if data.ip_tracking %}
+                    {% for row in data.ip_tracking %}
+                    <tr>
+                        <td><code>{{ row.ip_address }}</code></td>
+                        <td><strong>{{ row.username }}</strong></td>
+                        <td>
+                            <span class="badge {% if row.failed_attempts >= 5 %}badge-locked{% elif row.failed_attempts > 0 %}badge-warning{% else %}badge-active{% endif %}">
+                                {{ row.failed_attempts }}
+                            </span>
+                        </td>
+                        <td>{{ row.total_attempts }}</td>
+                        <td>{{ row.last_attempt_at }}</td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="5" class="empty-cell">No login attempts recorded yet.</td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- Recent Security Events / Audit Logs -->
+<section class="card section-gap">
+    <div class="section-title-row wrap-row">
+        <div>
+            <h2>Recent Security Events &amp; Audit Logs</h2>
+            <p class="muted">Persisted in SQLite, mirrored to <code>logs/security_audit.log</code>, and exportable as CSV.</p>
+        </div>
+        <div class="filter-controls">
+            <select id="log-event-filter" aria-label="Filter by event type">
+                <option value="ALL" {% if selected_event == 'ALL' %}selected{% endif %}>All Events</option>
+                <option value="LOGIN_SUCCESS" {% if selected_event == 'LOGIN_SUCCESS' %}selected{% endif %}>LOGIN_SUCCESS</option>
+                <option value="FAILED_LOGIN" {% if selected_event == 'FAILED_LOGIN' %}selected{% endif %}>FAILED_LOGIN</option>
+                <option value="ACCOUNT_LOCKED" {% if selected_event == 'ACCOUNT_LOCKED' %}selected{% endif %}>ACCOUNT_LOCKED</option>
+                <option value="ACCOUNT_UNLOCKED" {% if selected_event == 'ACCOUNT_UNLOCKED' %}selected{% endif %}>ACCOUNT_UNLOCKED</option>
+                <option value="LOGIN_BLOCKED_LOCKED" {% if selected_event == 'LOGIN_BLOCKED_LOCKED' %}selected{% endif %}>LOGIN_BLOCKED_LOCKED</option>
+                <option value="RATE_LIMITED" {% if selected_event == 'RATE_LIMITED' %}selected{% endif %}>RATE_LIMITED</option>
+                <option value="SUSPICIOUS_ACTIVITY" {% if selected_event == 'SUSPICIOUS_ACTIVITY' %}selected{% endif %}>SUSPICIOUS_ACTIVITY</option>
+                <option value="USER_REGISTERED" {% if selected_event == 'USER_REGISTERED' %}selected{% endif %}>USER_REGISTERED</option>
+                <option value="LOGOUT" {% if selected_event == 'LOGOUT' %}selected{% endif %}>LOGOUT</option>
+            </select>
+            <input type="text"
+                   id="log-search-input"
+                   value="{{ search_query }}"
+                   placeholder="Search username, IP, or details...">
+        </div>
+    </div>
+
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Timestamp</th>
+                    <th>Event Type</th>
+                    <th>Username</th>
+                    <th>IP Address</th>
+                    <th>Status</th>
+                    <th>Details</th>
+                </tr>
+            </thead>
+            <tbody id="audit-logs-tbody">
+                {% if data.logs %}
+                    {% for log in data.logs %}
+                    <tr>
+                        <td class="nowrap">{{ log.timestamp }}</td>
+                        <td><code class="event-code">{{ log.event_type }}</code></td>
+                        <td><strong>{{ log.username }}</strong></td>
+                        <td><code>{{ log.ip_address }}</code></td>
+                        <td>
+                            <span class="badge badge-{{ log.status | lower }}">{{ log.status }}</span>
+                        </td>
+                        <td>{{ log.details }}</td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="6" class="empty-cell">No security audit logs match the current filter.</td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<script id="initial-activity-stats" type="application/json">{{ data.activity_stats | tojson }}</script>
+{% endblock %}

@@ -1,0 +1,48 @@
+======================================================================
+LOGIN ATTEMPT CONTROL SYSTEM - EDUCATIONAL SIMULATION & TEST REPORT
+======================================================================
+Sample Accounts Seeded: alice, bob, charlie, admin
+
+[Scenario 1] Failed Attempts + Successful Login (alice @ 192.168.1.25)
+  Attempt 1: code=INVALID_CREDENTIALS, status=401, failures=1/5, delay=0.0s
+  Attempt 2: code=INVALID_CREDENTIALS, status=401, failures=2/5, delay=1.0s
+  Attempt 3 (valid): code=LOGIN_SUCCESS, status=200, failures_after_reset=0
+
+[Scenario 2] Repeated Failures & 15-Minute Lockout (bob @ 192.168.1.50)
+  Attempt 1: code=INVALID_CREDENTIALS, status=401, locked=False, delay=0.0s
+  Attempt 2: code=INVALID_CREDENTIALS, status=401, locked=False, delay=1.0s
+  Attempt 3: code=INVALID_CREDENTIALS, status=401, locked=False, delay=2.0s
+  Attempt 4: code=INVALID_CREDENTIALS, status=401, locked=False, delay=4.0s
+  Attempt 5: code=ACCOUNT_LOCKED, status=423, locked=True, delay=8.0s
+
+[Scenario 3] Valid Login Attempt During Lockout Period (bob @ 192.168.1.50)
+  Result at +1m: code=ACCOUNT_LOCKED, status=423, remaining_lock=840s
+
+[Scenario 4] Automatic Account Unlock After 15 Minutes (bob @ 192.168.1.50)
+  Result at +15m 05s: code=LOGIN_SUCCESS, status=200, message=Welcome back, bob! Authentication succeeded and your failed login counter has been reset.
+
+[Scenario 5] Excessive Request Rate Limiting & Suspicious IP Detection (10.0.0.99)
+  Request #01 (charlie): code=INVALID_CREDENTIALS, status=401, retry_after=0s
+  Request #05 (charlie): code=ACCOUNT_LOCKED, status=423, retry_after=0s
+  Request #15 (probe_15): code=INVALID_CREDENTIALS, status=401, retry_after=0s
+  Request #16 (probe_16): code=RATE_LIMITED, status=429, retry_after=60s
+
+----------------------------------------------------------------------
+SUSPICIOUS IP DETECTIONS
+----------------------------------------------------------------------
+  10.0.0.99 | severity=CRITICAL | risk=100/100 | 16 failed login attempts; Targeted 5 distinct accounts; Triggered 1 account lockout(s); Exceeded rate limit 1 time(s)
+  192.168.1.50 | severity=HIGH | risk=65/100 | 6 failed login attempts; Triggered 1 account lockout(s)
+
+----------------------------------------------------------------------
+SUMMARY METRICS
+----------------------------------------------------------------------
+Total Login Attempts : 26
+Successful Logins    : 2 (7.7%)
+Failed Logins        : 15
+Blocked Requests     : 9
+Lockout Events       : 2
+Currently Locked     : 1
+Suspicious IPs       : 2
+Audit Log File       : C:\Users\Soumi ghosh\Desktop\Port_Status_Checker\Login_Attempt_Control_System\logs\security_audit.log
+CSV Audit Export     : C:\Users\Soumi ghosh\Desktop\Port_Status_Checker\Login_Attempt_Control_System\logs\sample_audit_logs.csv
+Generated At         : 2025-12-16 18:45:33

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Access Required — Login Attempt Control System{% endblock %}
+
+{% block content %}
+<div class="single-card-wrap">
+    <section class="card">
+        <div class="alert alert-error" role="alert">
+            <div class="alert-title">403 — Administrator Privileges Required</div>
+            <div class="alert-body">
+                Your current session has role <code>{{ current_role }}</code>, whereas the Admin Security Dashboard requires role <code>{{ required_role }}</code>.
+            </div>
+        </div>
+        <p class="muted" style="margin-bottom: 1.25rem;">
+            Sign out and sign in using the administrator demo account (<code>admin</code> / <code>AdminVault#2026</code>) to inspect global audit logs, suspicious IP detections, and account lockouts.
+        </p>
+        <div class="form-actions">
+            <a href="{{ url_for('account_page') }}" class="btn btn-secondary">Go to My Session</a>
+            <a href="{{ url_for('logout_page') }}" class="btn btn-primary">Sign Out &amp; Switch Account</a>
+        </div>
+    </section>
+</div>
+{% endblock %}

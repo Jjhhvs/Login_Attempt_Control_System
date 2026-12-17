@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Register Account — Login Attempt Control System{% endblock %}
+
+{% block content %}
+<div class="single-card-wrap">
+    <section class="card">
+        <div class="card-header">
+            <div>
+                <h1>Create User Account</h1>
+                <p class="muted">
+                    Register a new local account stored with salted Werkzeug PBKDF2-HMAC-SHA256 hashing in SQLite.
+                </p>
+            </div>
+            <span class="ip-badge">Client IP: <code>{{ client_ip }}</code></span>
+        </div>
+
+        {% if reg_result %}
+        <div class="alert {% if reg_result.success %}alert-success{% else %}alert-error{% endif %}" role="status">
+            <div class="alert-title">{{ 'Registration Successful' if reg_result.success else 'Registration Error' }}</div>
+            <div class="alert-body">{{ reg_result.message }}</div>
+        </div>
+        {% endif %}
+
+        <form method="POST" action="{{ url_for('register_page') }}" class="stack-form">
+            <div class="form-group">
+                <label for="reg-username">Username</label>
+                <input id="reg-username"
+                       name="username"
+                       type="text"
+                       placeholder="3-32 characters (letters, numbers, _ . -)"
+                       autocomplete="username"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label for="reg-password">Password</label>
+                <input id="reg-password"
+                       name="password"
+                       type="password"
+                       placeholder="Minimum 8 characters"
+                       autocomplete="new-password"
+                       required>
+                <div id="password-strength-wrap" class="strength-hint hidden">
+                    Password Strength: <strong id="password-strength-label">Weak</strong>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="reg-confirm">Confirm Password</label>
+                <input id="reg-confirm"
+                       name="confirm_password"
+                       type="password"
+                       placeholder="Re-enter password"
+                       autocomplete="new-password"
+                       required>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Create Account</button>
+                <a href="{{ url_for('login_page') }}" class="btn btn-secondary">Back to Login</a>
+            </div>
+        </form>
+    </section>
+</div>
+{% endblock %}
